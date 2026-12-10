@@ -1,0 +1,697 @@
+<!doctype html>
+<html lang="uk" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Studio CRM</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17181b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ease:cubic-bezier(.22,.8,.24,1);--ease2:cubic-bezier(.5,0,.1,1);
+  --f-head:'Unbounded','Trebuchet MS',system-ui,sans-serif;
+  --f-body:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --f-mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+  --r:14px;
+}
+:root[data-theme=dark]{
+  --bg:#141517;--bg2:#1a1c1f;--sf:#212327;--sf2:#2a2d32;--bd:#33363c;
+  --tx:#efede7;--mu:#a1a39f;--ac:#e9b44c;--ac-tx:#1a1405;
+  --ok:#6fcf97;--bad:#ff6b5e;--warn:#f2a93b;--sh:0 10px 30px rgba(0,0,0,.45);
+}
+:root[data-theme=light]{
+  --bg:#f3efe6;--bg2:#ebe6da;--sf:#fffdf8;--sf2:#f6f1e6;--bd:#ddd5c4;
+  --tx:#201e1a;--mu:#6b675d;--ac:#a85d0e;--ac-tx:#fff8ec;
+  --ok:#1c7a46;--bad:#c4301f;--warn:#a8610a;--sh:0 10px 30px rgba(60,40,10,.15);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--tx);font:500 15px/1.45 var(--f-body);overscroll-behavior:none;
+  padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) 0 env(safe-area-inset-left,0);
+  transition:background .4s var(--ease),color .4s var(--ease);display:flex;flex-direction:column;height:100dvh}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--ac)}
+.mono,.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.hidden{display:none!important}
+
+header{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--bd);background:var(--bg2);flex-wrap:wrap}
+.logo{font:700 15px var(--f-head);letter-spacing:-.02em;margin-right:auto;display:flex;align-items:center;gap:8px}
+.logo i{width:12px;height:12px;border-radius:3px;background:var(--ac);display:inline-block;transform:rotate(45deg)}
+.seg{display:flex;background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;padding:8px 14px;border-radius:9px;color:var(--mu);font-weight:600;min-height:40px;transition:all .25s var(--ease)}
+.seg button.on{background:var(--ac);color:var(--ac-tx)}
+.seg button:not(.on):hover{color:var(--tx);background:var(--sf2)}
+.btn{border:1px solid var(--bd);background:var(--sf);border-radius:12px;padding:9px 14px;min-height:44px;font-weight:600;
+  transition:transform .2s var(--ease),background .25s,border-color .25s,box-shadow .25s}
+.btn:hover{border-color:var(--ac);transform:translateY(-1px)}
+.btn:active{transform:translateY(0) scale(.97)}
+.btn.pri{background:var(--ac);color:var(--ac-tx);border-color:var(--ac)}
+.btn.pri:hover{box-shadow:0 6px 18px color-mix(in srgb,var(--ac) 40%,transparent)}
+.btn.bad{color:var(--bad)}
+.btn.sm{min-height:36px;padding:5px 10px;font-size:13px;border-radius:10px}
+#lang{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:0 8px;min-height:44px;font-weight:700}
+
+#kpiWrap{padding:12px 16px 0}
+#kpiHead{display:none;width:100%;justify-content:space-between}
+#kpi{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.k{background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:12px 14px;transition:transform .25s var(--ease),border-color .25s}
+.k:hover{transform:translateY(-2px);border-color:var(--ac)}
+.k small{display:block;color:var(--mu);font-size:12px;font-weight:600}
+.k b{font:600 20px var(--f-mono);letter-spacing:-.03em}
+.k.ok b{color:var(--ok)}.k.bad b{color:var(--bad)}
+
+#bar{display:flex;gap:10px;padding:12px 16px;flex-wrap:wrap}
+#bar input,#bar select{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;min-height:44px;outline:none;transition:border-color .2s}
+#bar input{flex:1 1 220px;font-size:16px}
+#bar input:focus,#bar select:focus{border-color:var(--ac)}
+
+main{flex:1;min-height:0;overflow:auto;padding:0 16px 16px}
+
+#board{display:flex;gap:12px;height:100%;align-items:flex-start;min-width:max-content}
+.col{width:280px;flex:none;background:var(--bg2);border:1px solid var(--bd);border-radius:var(--r);max-height:100%;display:flex;flex-direction:column;transition:border-color .2s,background .2s}
+.col.over{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 10%,var(--bg2))}
+.col h3{margin:0;padding:12px 14px;font:600 12.5px var(--f-body);display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--bd)}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.col h3 em{margin-left:auto;font:500 12px var(--f-mono);color:var(--mu);font-style:normal}
+.cards{padding:10px;display:flex;flex-direction:column;gap:10px;overflow:auto;min-height:60px}
+.card{background:var(--sf);border:1px solid var(--bd);border-left:4px solid var(--c,var(--bd));border-radius:12px;padding:12px;cursor:pointer;
+  transition:transform .25s var(--ease),box-shadow .25s var(--ease),border-color .25s}
+.card:hover{transform:translateY(-3px);box-shadow:var(--sh)}
+.card:active{transform:scale(.98)}
+.card.drag{opacity:.4}
+.ct{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.ct b{font-weight:700}
+.sub{color:var(--mu);font-size:13px}
+.nx{margin:6px 0;font-size:13px}
+.money{display:flex;justify-content:space-between;font:500 13px var(--f-mono);margin:6px 0 8px}
+.neg{color:var(--bad)}.pos{color:var(--ok)}
+.stsel,.rowsel{width:100%;background:var(--sf2);border:1px solid var(--bd);border-radius:10px;padding:8px;min-height:40px;font-size:13px}
+.badge{font:600 11px var(--f-body);padding:3px 8px;border-radius:99px;white-space:nowrap;border:1px solid currentColor}
+.b-over{color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
+.b-today{color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent)}
+.b-plan{color:var(--mu)}
+.empty{color:var(--mu);text-align:center;padding:24px 10px;font-size:13px}
+
+table{width:100%;border-collapse:separate;border-spacing:0;background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);overflow:hidden}
+th{position:sticky;top:0;background:var(--sf2);text-align:left;font-size:12px;color:var(--mu);padding:10px 12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+td{padding:10px 12px;border-top:1px solid var(--bd);vertical-align:middle}
+tbody tr{transition:background .2s;cursor:pointer}
+tbody tr:hover{background:var(--sf2)}
+tr.over td:first-child{box-shadow:inset 4px 0 var(--bad)}
+tr.today td:first-child{box-shadow:inset 4px 0 var(--warn)}
+td.r,th.r{text-align:right}
+.bar{height:10px;background:var(--sf2);border-radius:99px;overflow:hidden;min-width:90px}
+.bar i{display:block;height:100%;border-radius:99px;transition:width .6s var(--ease)}
+.tot td{font-weight:700;background:var(--sf2)}
+
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .35s var(--ease2);z-index:20}
+#ov.on{opacity:1;pointer-events:auto}
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:var(--bg2);border-left:1px solid var(--bd);z-index:21;
+  transform:translateX(105%);transition:transform .45s var(--ease);display:flex;flex-direction:column;box-shadow:var(--sh);padding-top:env(safe-area-inset-top,0)}
+#drawer.on{transform:none}
+#dh{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--bd)}
+#dh h2{margin:0;font:700 16px var(--f-head);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#db{flex:1;overflow:auto;padding:16px;display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start}
+#db label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:700;color:var(--mu)}
+#db .full{grid-column:1/-1}
+#db input,#db select,#db textarea{background:var(--sf);border:1px solid var(--bd);border-radius:11px;padding:10px 12px;font-size:16px;font-weight:500;color:var(--tx);outline:none;min-height:44px;transition:border-color .2s,box-shadow .2s;width:100%}
+#db textarea{min-height:84px;resize:vertical}
+#db input:focus,#db select:focus,#db textarea:focus{border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 25%,transparent)}
+.sect{grid-column:1/-1;font:700 12px var(--f-head);color:var(--ac);margin-top:6px;letter-spacing:.02em}
+.links{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.links a,.links button{text-decoration:none}
+#calc{grid-column:1/-1;background:var(--sf);border:1px solid var(--bd);border-radius:var(--r);padding:12px 14px;display:flex;justify-content:space-between;align-items:center}
+#calc b{font:600 22px var(--f-mono)}
+#lock{grid-column:1/-1;display:flex!important;flex-direction:row!important;align-items:center;gap:12px;padding:12px 14px;border-radius:var(--r);border:1.5px solid;cursor:pointer;font-size:14px!important;transition:all .3s var(--ease)}
+#lock input{width:22px!important;height:22px;min-height:0!important;accent-color:currentColor;flex:none}
+#lock.red{color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+#lock.green{color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+#df{display:flex;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0));border-top:1px solid var(--bd)}
+#df .btn.pri{flex:1}
+
+#modal{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .3s}
+#modal.on{opacity:1;pointer-events:auto}
+#mbox{background:var(--bg2);border:1px solid var(--bd);border-radius:18px;padding:18px;width:min(520px,100%);max-height:90dvh;overflow:auto;box-shadow:var(--sh);transform:translateY(16px) scale(.97);transition:transform .35s var(--ease)}
+#modal.on #mbox{transform:none}
+#mbox h2{margin:0 0 12px;font:700 16px var(--f-head)}
+#mbox .row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+#mbox p,#mbox li{font-size:14px;color:var(--mu);margin:6px 0}
+#mbox textarea{width:100%;min-height:90px;background:var(--sf);border:1px solid var(--bd);border-radius:11px;padding:10px;font-size:14px;font-family:var(--f-mono)}
+#mbox label.chk{display:flex;gap:8px;align-items:center;font-size:13px;margin:8px 0;color:var(--mu)}
+
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0));transform:translate(-50%,30px);background:var(--tx);color:var(--bg);padding:11px 16px;border-radius:12px;
+  display:flex;gap:14px;align-items:center;opacity:0;pointer-events:none;transition:all .35s var(--ease);z-index:40;max-width:92vw;font-weight:600}
+#toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#toast button{background:none;border:0;color:var(--ac);font-weight:800;padding:4px 6px}
+:root[data-theme=dark] #toast button{color:#8a5a00}
+
+@media (max-width:900px){#kpi{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:700px){
+  header{padding:8px 12px;gap:8px}
+  .logo{width:100%}
+  .seg{flex:1}.seg button{flex:1;padding:8px 6px}
+  #kpiWrap{padding:10px 12px 0}
+  #kpiHead{display:flex}
+  #kpi{grid-template-columns:1fr 1fr;margin-top:8px}
+  #kpi.closed{display:none}
+  #bar{padding:10px 12px}
+  main{padding:0 12px 12px}
+  .col{width:84vw}
+  #board{scroll-snap-type:x proximity}.col{scroll-snap-align:start}
+  #db{grid-template-columns:1fr}
+  table,tbody,tr,td{display:block;width:100%}
+  thead{display:none}
+  table{background:none;border:0}
+  tr{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:8px;margin-bottom:10px}
+  td{border:0;padding:5px 6px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+  td::before{content:attr(data-l);color:var(--mu);font-size:12px;font-weight:700;flex:none}
+  td.r{text-align:left}
+}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><i></i><span data-i="logo"></span></div>
+  <div class="seg" id="seg">
+    <button data-v="board" data-i="board"></button><button data-v="table" data-i="table"></button><button data-v="summary" data-i="summary"></button>
+  </div>
+  <select id="lang" aria-label="Language"><option value="uk">UK</option><option value="ru">RU</option><option value="en">EN</option></select>
+  <button class="btn" id="bTheme" data-ia="theme">◐</button>
+  <button class="btn hidden" id="bInst" data-i="install"></button>
+  <button class="btn" id="bData" data-i="data"></button>
+  <button class="btn pri" id="bAdd" data-i="add"></button>
+</header>
+
+<div id="kpiWrap">
+  <button class="btn sm" id="kpiHead"></button>
+  <div id="kpi"></div>
+</div>
+
+<div id="bar">
+  <input id="q" type="search" data-ip="search" data-ia="search">
+  <select id="fst" data-ia="filterSt"></select>
+</div>
+
+<main id="view"></main>
+
+<div id="ov"></div>
+<aside id="drawer">
+  <div id="dh"><h2 id="dt"></h2><button class="btn sm" id="dx" data-ia="closeB">✕</button></div>
+  <div id="db"></div>
+  <div id="df">
+    <button class="btn bad" id="dDel" data-i="del"></button>
+    <button class="btn pri" id="dSave" data-i="save"></button>
+  </div>
+</aside>
+<div id="modal"><div id="mbox"></div></div>
+<div id="toast"><span id="tmsg"></span><button id="tund" class="hidden" data-i="undo"></button></div>
+
+<script>
+'use strict';
+/* ===== I18N ===== */
+const LOC={ru:'ru-RU',uk:'uk-UA',en:'en-US'};
+const NAMES={
+ uk:['Знайшов контакт','Перше повідомлення відправлено','Ведемо діалог / відповіли',"Показав демо / прев'ю",'Узгодження ціни та умов','В роботі (розробка)','Правки / погодження фіналу','Очікує фінальну оплату','Здано та повністю оплачено','Пауза / Відмова'],
+ ru:['Нашёл контакт','Первое сообщение отправлено','Ведём диалог / ответили','Показал демо / превью','Согласование цены и условий','В работе (разработка)','Правки / согласование финала','Ожидает финальную оплату','Сдано и полностью оплачено','Пауза / Отказ'],
+ en:['Contact found','First message sent','In dialogue / replied','Demo / preview shown','Price & terms negotiation','In progress (development)','Revisions / final approval','Awaiting final payment','Delivered & fully paid','Paused / Declined']
+};
+const COLORS=['#8c9199','#6aa7d8','#4cc2c0','#e9b44c','#f2873b','#d9645a','#c77ac0','#e5d04a','#6fcf97','#6d6f75'];
+const T={
+uk:{logo:'СТУДІЯ · CRM',board:'Канбан',table:'Таблиця',summary:'Зведення',data:'Дані',add:'+ Додати клієнта',install:'⬇ Встановити',theme:'Змінити тему',
+ kpiOn:'Показники ▴',kpiOff:'Показники ▾',search:'Пошук: назва, ніша, місто, контакт…',filterSt:'Фільтр за етапом',allSt:'Усі етапи',
+ k1:'Усього клієнтів',k2:'У роботі / на демо',k3:'Потенціал відкритих угод',k4:'Вже отримано',k5:'Очікується доплат',
+ debt:'борг',drop:'Перетягніть картку сюди',none:'Нічого не знайдено. Змініть пошук або додайте клієнта.',
+ h_client:'Клієнт',h_contact:'Контакт',h_stage:'Етап',h_next:'Наступний крок',h_dl:'Дедлайн',h_sum:'Сума',h_rem:'Залишок',l_step:'Крок',
+ s_cnt:'Клієнтів',s_sum:'Сума угод',s_rec:'Отримано',s_load:'Навантаження',total:'Разом',
+ over:'Прострочено · {n} дн.',today:'Сьогодні',plan:'У плані · {d}',changeSt:'Змінити етап',
+ newClient:'Новий клієнт',closeB:'Закрити',del:'Видалити',save:'Зберегти',undo:'Скасувати',
+ sec_client:'КЛІЄНТ',sec_contacts:'КОНТАКТИ',sec_work:'РОБОТА',sec_fin:'ФІНАНСИ ТА ЗАХИСТ УГОДИ',sec_tpl:'ШАБЛОНИ ПОВІДОМЛЕНЬ',
+ f_name:'Назва бізнесу / клієнта',f_niche:'Ніша',f_city:'Місто',f_stage:'Поточний етап',f_phone:'Телефон',f_site:'Сайт / мапа',
+ f_done:'Що зроблено (факт)',f_donePh:'Історія та нотатки по прогресу',f_next:'Наступний крок (дія)',f_dl:'Дедлайн / дата наступного контакту',f_demo:'Посилання на демо / матеріали',
+ f_amount:'Сума угоди (грн)',f_prepay:'Передоплата (грн)',f_extra:'Доплату отримано (грн)',remain:'Залишок боргу',
+ lockOn:'🔒 Код і доступи заблоковано до 100% оплати',lockOff:'🔓 Оплачено на 100% — можна передавати код і доступи',
+ call:'📞 Зателефонувати',copyNum:'Копіювати номер',openDemo:'Відкрити демо',openSite:'Сайт / мапа',
+ tplFirst:'Копіювати перше повідомлення',tplPrepay:'Копіювати скрипт передоплати',
+ copied:'Скопійовано',tplCopied:'Шаблон скопійовано',numCopied:'Номер скопійовано',needName:'Вкажіть назву клієнта',saved:'Збережено',deleted:'Видалено: {n}',
+ saveFail:'Не вдалося зберегти в браузері — зробіть експорт',
+ dataT:'Дані',expJson:'Експорт JSON',expCsv:'Експорт CSV (Excel)',cpJson:'Копіювати JSON',impT:'Імпорт',pickFile:'Обрати файл JSON / CSV',
+ pastePh:'…або вставте сюди текст JSON / CSV',replace:'Замінити поточну базу (інакше — об\'єднати за id)',impText:'Імпортувати з тексту',closeM:'Закрити',
+ noData:'Немає даних для імпорту',readFail:'Не вдалося прочитати файл',noClients:'У файлі немає клієнтів',imported:'Імпортовано: {n}',jsonCopied:'JSON скопійовано',
+ appT:'Додаток',instBtn:'Встановити як додаток',installedMsg:'Додаток встановлено',
+ helpT:'Як встановити',helpAndroid:'Android (Chrome): меню ⋮ → «Встановити додаток» або «Додати на головний екран».',
+ helpIos:'iPhone/iPad (Safari): кнопка «Поділитися» → «На екран Додому».',helpPc:'ПК (Chrome / Edge): значок встановлення в адресному рядку праворуч.',
+ helpNote:'Працює, коли сторінка відкрита за https-посиланням (наприклад, GitHub Pages), а не як локальний файл.',
+ tFirst:c=>`Добрий день! Мене звати [моє імʼя], я роблю сайти для малого бізнесу. Побачив(ла) «${c.name||'ваш бізнес'}» на Google Картах — у вас чудові відгуки, а сайту, щоб замовлення йшли напряму, не знайшов(ла). Можу показати безкоштовне демо-превʼю саме для вас, без зобовʼязань. Цікаво?`,
+ tPrepay:(c,f,h)=>`Умови співпраці по сайту «${c.name||'проєкт'}»: 1) Вартість — ${c.amount?f(c.amount):'[сума]'}. 2) Починаю роботу після передоплати ${c.amount?f(h):'50%'}. 3) Після погодження правок — фінальна оплата решти. 4) Вихідний код і доступи передаю після 100% оплати. До цього сайт доступний як демо-превʼю. Так захищені обидві сторони. Погоджуємось?`,
+ sd:[['Збираємо фідбек, макет затверджено, готова головна і форма заявки.','Зробити сторінку цін і відправити на перевірку'],['Відправив превʼю, клієнт дивиться.','Зателефонувати й спитати фідбек по демо'],['Правки внесено, клієнт погодив фінал.','Нагадати про доплату 3 500 грн'],['Відповіли в Telegram, просять приклади робіт.','Скинути 2 приклади та запропонувати дзвінок']]},
+ru:{logo:'СТУДИЯ · CRM',board:'Канбан',table:'Таблица',summary:'Сводка',data:'Данные',add:'+ Добавить клиента',install:'⬇ Установить',theme:'Сменить тему',
+ kpiOn:'Показатели ▴',kpiOff:'Показатели ▾',search:'Поиск: название, ниша, город, контакт…',filterSt:'Фильтр по этапу',allSt:'Все этапы',
+ k1:'Всего клиентов',k2:'В работе / на демо',k3:'Потенциал открытых сделок',k4:'Уже получено',k5:'Ожидается доплаты',
+ debt:'долг',drop:'Перетащите карточку сюда',none:'Ничего не найдено. Измените поиск или добавьте клиента.',
+ h_client:'Клиент',h_contact:'Контакт',h_stage:'Этап',h_next:'Следующий шаг',h_dl:'Дедлайн',h_sum:'Сумма',h_rem:'Остаток',l_step:'Шаг',
+ s_cnt:'Клиентов',s_sum:'Сумма сделок',s_rec:'Получено',s_load:'Нагрузка',total:'Итого',
+ over:'Просрочено · {n} дн.',today:'Сегодня',plan:'В плане · {d}',changeSt:'Сменить этап',
+ newClient:'Новый клиент',closeB:'Закрыть',del:'Удалить',save:'Сохранить',undo:'Отменить',
+ sec_client:'КЛИЕНТ',sec_contacts:'КОНТАКТЫ',sec_work:'РАБОТА',sec_fin:'ФИНАНСЫ И ЗАЩИТА СДЕЛКИ',sec_tpl:'ШАБЛОНЫ СООБЩЕНИЙ',
+ f_name:'Название бизнеса / клиента',f_niche:'Ниша',f_city:'Город',f_stage:'Текущий этап',f_phone:'Телефон',f_site:'Сайт / карта',
+ f_done:'Что сделано (факт)',f_donePh:'История и заметки по прогрессу',f_next:'Следующий шаг (действие)',f_dl:'Дедлайн / дата следующего контакта',f_demo:'Ссылка на демо / материалы',
+ f_amount:'Сумма сделки (грн)',f_prepay:'Предоплата (грн)',f_extra:'Доплата получена (грн)',remain:'Остаток долга',
+ lockOn:'🔒 Код и доступы заблокированы до 100% оплаты',lockOff:'🔓 Оплачено на 100% — можно передавать код и доступы',
+ call:'📞 Позвонить',copyNum:'Копировать номер',openDemo:'Открыть демо',openSite:'Сайт / карта',
+ tplFirst:'Копировать первое сообщение',tplPrepay:'Копировать скрипт предоплаты',
+ copied:'Скопировано',tplCopied:'Шаблон скопирован',numCopied:'Номер скопирован',needName:'Укажите название клиента',saved:'Сохранено',deleted:'Удалён: {n}',
+ saveFail:'Не удалось сохранить в браузере — сделайте экспорт',
+ dataT:'Данные',expJson:'Экспорт JSON',expCsv:'Экспорт CSV (Excel)',cpJson:'Копировать JSON',impT:'Импорт',pickFile:'Выбрать файл JSON / CSV',
+ pastePh:'…или вставьте сюда текст JSON / CSV',replace:'Заменить текущую базу (иначе — объединить по id)',impText:'Импортировать из текста',closeM:'Закрыть',
+ noData:'Нет данных для импорта',readFail:'Не удалось прочитать файл',noClients:'В файле нет клиентов',imported:'Импортировано: {n}',jsonCopied:'JSON скопирован',
+ appT:'Приложение',instBtn:'Установить как приложение',installedMsg:'Приложение установлено',
+ helpT:'Как установить',helpAndroid:'Android (Chrome): меню ⋮ → «Установить приложение» или «Добавить на главный экран».',
+ helpIos:'iPhone/iPad (Safari): кнопка «Поделиться» → «На экран Домой».',helpPc:'ПК (Chrome / Edge): значок установки в адресной строке справа.',
+ helpNote:'Работает, когда страница открыта по https-ссылке (например, GitHub Pages), а не как локальный файл.',
+ tFirst:c=>`Добрый день! Меня зовут [моё имя], я делаю сайты для малого бизнеса. Увидел(а) «${c.name||'ваш бизнес'}» на Google Картах — у вас отличные отзывы, а сайта, чтобы заказы шли напрямую, не нашёл(а). Могу показать бесплатное демо-превью именно для вас, без обязательств. Интересно?`,
+ tPrepay:(c,f,h)=>`Условия сотрудничества по сайту «${c.name||'проект'}»: 1) Стоимость — ${c.amount?f(c.amount):'[сумма]'}. 2) Начинаю работу после предоплаты ${c.amount?f(h):'50%'}. 3) После согласования правок — финальная оплата остатка. 4) Исходный код и доступы передаю после 100% оплаты. До этого сайт доступен как демо-превью. Так защищены обе стороны. Согласны?`,
+ sd:[['Макет утверждён, готовы главная и форма заявки.','Сделать страницу цен и отправить на проверку'],['Отправил превью, клиент смотрит.','Позвонить и спросить фидбек по демо'],['Правки внесены, клиент согласовал финал.','Напомнить о доплате 3 500 грн'],['Ответили в Telegram, просят примеры работ.','Скинуть 2 примера и предложить созвон']]},
+en:{logo:'STUDIO · CRM',board:'Board',table:'Table',summary:'Summary',data:'Data',add:'+ Add client',install:'⬇ Install',theme:'Toggle theme',
+ kpiOn:'Metrics ▴',kpiOff:'Metrics ▾',search:'Search: name, niche, city, contact…',filterSt:'Filter by stage',allSt:'All stages',
+ k1:'Total clients',k2:'In progress / demo',k3:'Open deals potential',k4:'Received so far',k5:'Outstanding balance',
+ debt:'due',drop:'Drop a card here',none:'Nothing found. Change the search or add a client.',
+ h_client:'Client',h_contact:'Contact',h_stage:'Stage',h_next:'Next step',h_dl:'Deadline',h_sum:'Amount',h_rem:'Balance',l_step:'Step',
+ s_cnt:'Clients',s_sum:'Deal value',s_rec:'Received',s_load:'Load',total:'Total',
+ over:'Overdue · {n} d',today:'Today',plan:'Planned · {d}',changeSt:'Change stage',
+ newClient:'New client',closeB:'Close',del:'Delete',save:'Save',undo:'Undo',
+ sec_client:'CLIENT',sec_contacts:'CONTACTS',sec_work:'WORK',sec_fin:'FINANCE & DEAL PROTECTION',sec_tpl:'MESSAGE TEMPLATES',
+ f_name:'Business / client name',f_niche:'Niche',f_city:'City',f_stage:'Current stage',f_phone:'Phone',f_site:'Website / map',
+ f_done:'What is done (fact)',f_donePh:'Progress history and notes',f_next:'Next step (action)',f_dl:'Deadline / next contact date',f_demo:'Demo / materials link',
+ f_amount:'Deal amount (UAH)',f_prepay:'Prepayment (UAH)',f_extra:'Balance payment received (UAH)',remain:'Outstanding balance',
+ lockOn:'🔒 Code & access locked until 100% paid',lockOff:'🔓 Paid in full — code and access can be handed over',
+ call:'📞 Call',copyNum:'Copy number',openDemo:'Open demo',openSite:'Website / map',
+ tplFirst:'Copy first message',tplPrepay:'Copy prepayment script',
+ copied:'Copied',tplCopied:'Template copied',numCopied:'Number copied',needName:'Enter the client name',saved:'Saved',deleted:'Deleted: {n}',
+ saveFail:'Could not save in the browser — please export your data',
+ dataT:'Data',expJson:'Export JSON',expCsv:'Export CSV (Excel)',cpJson:'Copy JSON',impT:'Import',pickFile:'Choose JSON / CSV file',
+ pastePh:'…or paste JSON / CSV text here',replace:'Replace current database (otherwise merge by id)',impText:'Import from text',closeM:'Close',
+ noData:'Nothing to import',readFail:'Could not read the file',noClients:'No clients in the file',imported:'Imported: {n}',jsonCopied:'JSON copied',
+ appT:'App',instBtn:'Install as an app',installedMsg:'App installed',
+ helpT:'How to install',helpAndroid:'Android (Chrome): menu ⋮ → “Install app” or “Add to Home screen”.',
+ helpIos:'iPhone/iPad (Safari): Share button → “Add to Home Screen”.',helpPc:'Desktop (Chrome / Edge): install icon at the right of the address bar.',
+ helpNote:'Works when the page is opened via an https link (e.g. GitHub Pages), not as a local file.',
+ tFirst:c=>`Hello! My name is [my name], I build websites for small businesses. I found “${c.name||'your business'}” on Google Maps — great reviews, but I couldn't find a website that brings orders directly. I can show you a free demo preview made just for you, no strings attached. Interested?`,
+ tPrepay:(c,f,h)=>`Terms for the “${c.name||'project'}” website: 1) Price — ${c.amount?f(c.amount):'[amount]'}. 2) I start work after a prepayment of ${c.amount?f(h):'50%'}. 3) After revisions are approved — final payment of the rest. 4) Source code and access are handed over after 100% payment. Until then the site is available as a demo preview. This protects both sides. Deal?`,
+ sd:[['Layout approved, home page and request form are ready.','Build the pricing page and send it for review'],['Preview sent, the client is reviewing.','Call and ask for feedback on the demo'],['Revisions done, client approved the final.','Remind about the 3,500 UAH balance'],['Replied on Telegram, asking for work samples.','Send 2 examples and suggest a call']]}
+};
+let L='uk';
+try{L=localStorage.getItem('crm_lang')||(/^ru/i.test(navigator.language)?'ru':/^en/i.test(navigator.language)?'en':'uk')}catch(e){}
+const t=(k,p)=>{let s=(T[L]||T.uk)[k];if(s==null)s=T.uk[k];if(p)for(const q in p)s=s.replace('{'+q+'}',p[q]);return s};
+const stName=n=>`${n}. ${NAMES[L][n-1]}`;
+
+/* ===== КОНФИГ ===== */
+const KEY='crm_tracker_v1',TKEY='crm_tracker_theme';
+const FIELDS=['id','name','niche','city','phone','telegram','instagram','site','stage','done','next','deadline','demo','amount','prepay','extra','locked'];
+const NUMS=['amount','prepay','extra'];
+
+/* ===== УТИЛИТЫ ===== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>new Intl.NumberFormat(LOC[L]).format(Math.round(n||0))+' ₴';
+const num=v=>{const n=Number(String(v).replace(/\s/g,'').replace(',','.'));return isFinite(n)&&n>0?n:0};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today=()=>iso(new Date());
+const plus=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
+const debt=c=>Math.max(0,num(c.amount)-num(c.prepay)-num(c.extra));
+const received=c=>num(c.prepay)+num(c.extra);
+const dayDiff=s=>Math.round((new Date(s+'T00:00:00')-new Date(today()+'T00:00:00'))/864e5);
+function dl(c){
+  if(!c.deadline||c.stage>=9)return null;
+  const d=dayDiff(c.deadline);
+  if(d<0)return{k:'over',t:t('over',{n:-d})};
+  if(d===0)return{k:'today',t:t('today')};
+  return{k:'plan',t:t('plan',{d:c.deadline.slice(8)+'.'+c.deadline.slice(5,7)})};
+}
+const badge=d=>d?`<span class="badge b-${d.k}">${esc(d.t)}</span>`:'';
+function norm(o){
+  const c={};FIELDS.forEach(k=>c[k]=o&&o[k]!=null?o[k]:'');
+  c.id=String(c.id||uid());
+  NUMS.forEach(k=>c[k]=num(c[k]));
+  c.stage=Math.min(10,Math.max(1,parseInt(c.stage)||1));
+  c.locked=!(c.locked===false||c.locked==='false'||c.locked==='0');
+  return c;
+}
+const tgUrl=v=>!v?'':/^https?:/i.test(v)?v:'https://t.me/'+v.replace(/^@/,'').replace(/^t\.me\//,'');
+const igUrl=v=>!v?'':/^https?:/i.test(v)?v:'https://instagram.com/'+v.replace(/^@/,'').replace(/^(www\.)?instagram\.com\//,'');
+const webUrl=v=>!v?'':/^https?:/i.test(v)?v:'https://'+v;
+
+/* ===== ХРАНИЛИЩЕ ===== */
+let mem=null;
+function load(){
+  try{const r=localStorage.getItem(KEY);if(r){const a=JSON.parse(r);if(Array.isArray(a))return a.map(norm)}}catch(e){}
+  return mem?mem.map(norm):null;
+}
+function save(){
+  mem=S.clients;
+  try{localStorage.setItem(KEY,JSON.stringify(S.clients))}catch(e){toast(t('saveFail'))}
+}
+function seed(){
+  const s=T[L].sd;
+  return[
+   norm({name:'Family Clean',niche:'Клінінг',city:'Вінниця',phone:'+380 67 000 00 01',telegram:'@familyclean',instagram:'family.clean.vn',stage:6,done:s[0][0],next:s[0][1],deadline:plus(3),demo:'https://username.github.io/family-clean/',amount:8000,prepay:4000,extra:0}),
+   norm({name:'Memories Flowers',niche:'Квіти',city:'Київ',phone:'+380 50 000 00 02',instagram:'memories.flowers',stage:4,done:s[1][0],next:s[1][1],deadline:today(),demo:'https://username.github.io/memories-flowers/',amount:6000,prepay:0,extra:0}),
+   norm({name:'Coffee2Go',niche:"Кав'ярня",city:'Одеса',phone:'+380 63 000 00 03',telegram:'@coffee2go',stage:8,done:s[2][0],next:s[2][1],deadline:plus(-2),demo:'https://username.github.io/coffee2go/',amount:7000,prepay:3500,extra:0}),
+   norm({name:'A-Frame «Сосновий берег»',niche:'Оренда будиночків',city:'Карпати',phone:'+380 97 000 00 04',site:'https://maps.google.com/',stage:3,done:s[3][0],next:s[3][1],deadline:plus(1),amount:9000,prepay:0,extra:0})
+  ];
+}
+
+/* ===== СОСТОЯНИЕ ===== */
+const S={clients:[],view:'board',q:'',fst:0,kpi:window.innerWidth>700,edit:null,isNew:false,undo:null};
+{const a=load();S.clients=a||seed();if(!a)save()}
+let themeV='dark';
+try{themeV=localStorage.getItem(TKEY)||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){}
+function setTheme(v){themeV=v;document.documentElement.dataset.theme=v;try{localStorage.setItem(TKEY,v)}catch(e){}
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=v==='dark'?'#17181b':'#f3efe6'}
+setTheme(themeV);
+
+/* ===== ФИЛЬТР ===== */
+function list(){
+  const q=S.q.trim().toLowerCase();
+  return S.clients.filter(c=>{
+    if(S.fst&&c.stage!==S.fst)return false;
+    if(!q)return true;
+    return [c.name,c.niche,c.city,c.phone,c.telegram,c.instagram,c.site,c.next,c.done].join(' ').toLowerCase().includes(q);
+  });
+}
+const stageOpts=sel=>NAMES[L].map((_,i)=>`<option value="${i+1}"${sel===i+1?' selected':''}>${esc(stName(i+1))}</option>`).join('');
+
+/* ===== РЕНДЕР ===== */
+function renderKPI(){
+  const C=S.clients,open=C.filter(c=>c.stage<9);
+  const v=[C.length,C.filter(c=>c.stage>=4&&c.stage<=7).length,fmt(open.reduce((a,c)=>a+num(c.amount),0)),fmt(C.reduce((a,c)=>a+received(c),0)),fmt(C.filter(c=>c.stage<10).reduce((a,c)=>a+debt(c),0))];
+  const cl=['','','','ok','bad'];
+  $('#kpi').innerHTML=v.map((x,i)=>`<div class="k ${cl[i]}"><small>${t('k'+(i+1))}</small><b>${x}</b></div>`).join('');
+  $('#kpi').classList.toggle('closed',!S.kpi);
+  $('#kpiHead').textContent=S.kpi?t('kpiOn'):t('kpiOff');
+}
+function card(c){
+  const d=dl(c),r=debt(c);
+  return `<article class="card" draggable="true" data-id="${c.id}" style="--c:${COLORS[c.stage-1]}">
+   <div class="ct"><b>${esc(c.name)}</b>${badge(d)}</div>
+   <div class="sub">${esc(c.niche)}${c.city?', '+esc(c.city):''}</div>
+   ${c.next?`<div class="nx">→ ${esc(c.next)}</div>`:''}
+   <div class="money"><span>${fmt(c.amount)}</span><span class="${r>0?'neg':'pos'}">${t('debt')} ${fmt(r)}</span></div>
+   <select class="stsel" data-stage="${c.id}" aria-label="${esc(t('changeSt'))}">${stageOpts(c.stage)}</select></article>`;
+}
+function renderBoard(){
+  const Lst=list();
+  $('#view').innerHTML='<div id="board">'+NAMES[L].map((_,i)=>{
+    const cs=Lst.filter(c=>c.stage===i+1);
+    return `<section class="col" data-col="${i+1}"><h3><span class="dot" style="background:${COLORS[i]}"></span>${esc(stName(i+1))}<em>${cs.length}</em></h3>
+      <div class="cards">${cs.map(card).join('')||`<div class="empty">${t('drop')}</div>`}</div></section>`;
+  }).join('')+'</div>';
+}
+function renderTable(){
+  const Lst=list().sort((a,b)=>a.stage-b.stage||String(a.deadline||'9').localeCompare(String(b.deadline||'9')));
+  if(!Lst.length){$('#view').innerHTML=`<div class="empty">${t('none')}</div>`;return}
+  $('#view').innerHTML=`<table><thead><tr><th>${t('h_client')}</th><th>${t('h_contact')}</th><th>${t('h_stage')}</th><th>${t('h_next')}</th><th>${t('h_dl')}</th><th class="r">${t('h_sum')}</th><th class="r">${t('h_rem')}</th></tr></thead><tbody>`+
+  Lst.map(c=>{const d=dl(c),r=debt(c);
+    return `<tr data-id="${c.id}" class="${d?d.k:''}">
+     <td data-l="${t('h_client')}"><div><b>${esc(c.name)}</b><div class="sub">${esc(c.niche)}${c.city?', '+esc(c.city):''}</div></div></td>
+     <td data-l="${t('h_contact')}">${c.phone?`<a href="tel:${esc(c.phone.replace(/[^\d+]/g,''))}">${esc(c.phone)}</a>`:'<span class="sub">—</span>'}</td>
+     <td data-l="${t('h_stage')}"><select class="rowsel" data-stage="${c.id}" aria-label="${esc(t('changeSt'))}">${stageOpts(c.stage)}</select></td>
+     <td data-l="${t('l_step')}">${esc(c.next)||'<span class="sub">—</span>'}</td>
+     <td data-l="${t('h_dl')}">${badge(d)||'<span class="sub">—</span>'}</td>
+     <td data-l="${t('h_sum')}" class="r mono">${fmt(c.amount)}</td>
+     <td data-l="${t('h_rem')}" class="r mono ${r>0?'neg':'pos'}">${fmt(r)}</td></tr>`}).join('')+'</tbody></table>';
+}
+function renderSummary(){
+  const C=S.clients,mx=Math.max(1,...NAMES[L].map((_,i)=>C.filter(c=>c.stage===i+1).length));
+  let tc=0,ta=0,tr=0;
+  const rows=NAMES[L].map((_,i)=>{
+    const cs=C.filter(c=>c.stage===i+1),a=cs.reduce((x,c)=>x+num(c.amount),0),r=cs.reduce((x,c)=>x+received(c),0);
+    tc+=cs.length;ta+=a;tr+=r;
+    return `<tr data-go="${i+1}"><td data-l="${t('h_stage')}"><span class="dot" style="background:${COLORS[i]};display:inline-block;margin-right:8px"></span>${esc(stName(i+1))}</td>
+     <td data-l="${t('s_cnt')}" class="r mono">${cs.length}</td><td data-l="${t('s_sum')}" class="r mono">${fmt(a)}</td><td data-l="${t('s_rec')}" class="r mono">${fmt(r)}</td>
+     <td data-l="${t('s_load')}"><div class="bar"><i style="width:${cs.length/mx*100}%;background:${COLORS[i]}"></i></div></td></tr>`}).join('');
+  $('#view').innerHTML=`<table><thead><tr><th>${t('h_stage')}</th><th class="r">${t('s_cnt')}</th><th class="r">${t('s_sum')}</th><th class="r">${t('s_rec')}</th><th>${t('s_load')}</th></tr></thead><tbody>${rows}
+   <tr class="tot"><td data-l="${t('total')}">${t('total')}</td><td data-l="${t('s_cnt')}" class="r mono">${tc}</td><td data-l="${t('s_sum')}" class="r mono">${fmt(ta)}</td><td data-l="${t('s_rec')}" class="r mono">${fmt(tr)}</td><td></td></tr></tbody></table>`;
+}
+function render(){
+  document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.view));
+  $('#bar').classList.toggle('hidden',S.view==='summary');
+  renderKPI();
+  ({board:renderBoard,table:renderTable,summary:renderSummary})[S.view]();
+}
+function fillFilter(){
+  $('#fst').innerHTML=`<option value="0">${t('allSt')}</option>`+NAMES[L].map((_,i)=>`<option value="${i+1}">${esc(stName(i+1))}</option>`).join('');
+  $('#fst').value=String(S.fst);
+}
+function applyLang(){
+  document.documentElement.lang=L;
+  document.title=t('logo').replace('·','|');
+  document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
+  document.querySelectorAll('[data-ip]').forEach(e=>e.placeholder=t(e.dataset.ip));
+  document.querySelectorAll('[data-ia]').forEach(e=>{e.setAttribute('aria-label',t(e.dataset.ia));e.title=t(e.dataset.ia)});
+  $('#lang').value=L;fillFilter();render();
+}
+
+/* ===== БУФЕР ===== */
+async function copyText(s,ok){
+  try{await navigator.clipboard.writeText(s)}catch(e){
+    const a=document.createElement('textarea');a.value=s;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();
+    try{document.execCommand('copy')}catch(_){}a.remove();
+  }
+  toast(ok||t('copied'));
+}
+
+/* ===== ПАНЕЛЬ РЕДАКТИРОВАНИЯ ===== */
+const inp=(k,l,ty='text',ex='',cls='')=>`<label class="${cls}">${l}<input data-k="${k}" type="${ty}" ${ex}></label>`;
+function openEdit(id){
+  const c=id?S.clients.find(x=>x.id===id):null;
+  S.isNew=!c;S.edit=c?{...c}:norm({stage:1,locked:true,deadline:plus(1)});
+  $('#dt').textContent=c?c.name:t('newClient');
+  $('#dDel').classList.toggle('hidden',!c);
+  $('#db').innerHTML=`
+   <div class="sect">${t('sec_client')}</div>
+   ${inp('name',t('f_name'),'text','placeholder="Family Clean"','full')}
+   ${inp('niche',t('f_niche'),'text','placeholder="Клінінг"')}${inp('city',t('f_city'),'text','placeholder="Вінниця"')}
+   <label class="full">${t('f_stage')}<select data-k="stage">${stageOpts(S.edit.stage)}</select></label>
+   <div class="sect">${t('sec_contacts')}</div>
+   ${inp('phone',t('f_phone'),'tel','inputmode="tel"')}${inp('telegram','Telegram','text','placeholder="@username"')}
+   ${inp('instagram','Instagram','text','placeholder="@username"')}${inp('site',t('f_site'),'url','placeholder="https://"')}
+   <div class="links" id="lk"></div>
+   <div class="sect">${t('sec_work')}</div>
+   <label class="full">${t('f_done')}<textarea data-k="done" placeholder="${esc(t('f_donePh'))}"></textarea></label>
+   ${inp('next',t('f_next'),'text','','full')}
+   ${inp('deadline',t('f_dl'),'date')}${inp('demo',t('f_demo'),'url','placeholder="https://username.github.io/…"')}
+   <div class="sect">${t('sec_fin')}</div>
+   ${inp('amount',t('f_amount'),'number','inputmode="numeric" min="0" step="100"')}${inp('prepay',t('f_prepay'),'number','inputmode="numeric" min="0" step="100"')}
+   ${inp('extra',t('f_extra'),'number','inputmode="numeric" min="0" step="100"','full')}
+   <div id="calc"><span>${t('remain')}</span><b id="rem">0 ₴</b></div>
+   <label id="lock" class="red"><input type="checkbox" data-k="locked"><span id="lockt"></span></label>
+   <div class="sect">${t('sec_tpl')}</div>
+   <div class="links"><button class="btn sm" data-tpl="first" type="button">${t('tplFirst')}</button><button class="btn sm" data-tpl="prepay" type="button">${t('tplPrepay')}</button></div>`;
+  document.querySelectorAll('#db [data-k]').forEach(el=>{
+    const v=S.edit[el.dataset.k];
+    if(el.type==='checkbox')el.checked=!!v;else el.value=(NUMS.includes(el.dataset.k)&&!v)?'':v;
+  });
+  calc();links();
+  $('#drawer').classList.add('on');$('#ov').classList.add('on');
+  if(location.hash!=='#edit')location.hash='edit';
+  setTimeout(()=>{if(S.isNew&&S.edit)$('#db [data-k=name]').focus()},400);
+}
+function calc(){
+  const r=debt(S.edit);
+  $('#rem').textContent=fmt(r);$('#rem').className='num '+(r>0?'neg':'pos');
+  $('#lock').className=r>0?'red':'green';
+  $('#lockt').textContent=r>0?t('lockOn'):t('lockOff');
+}
+function links(){
+  const c=S.edit,a=[];
+  if(c.phone)a.push(`<a class="btn sm" href="tel:${esc(c.phone.replace(/[^\d+]/g,''))}">${t('call')}</a>`,`<button class="btn sm" data-copy="${esc(c.phone)}" type="button">${t('copyNum')}</button>`);
+  if(c.telegram)a.push(`<a class="btn sm" target="_blank" rel="noopener" href="${esc(tgUrl(c.telegram))}">Telegram</a>`);
+  if(c.instagram)a.push(`<a class="btn sm" target="_blank" rel="noopener" href="${esc(igUrl(c.instagram))}">Instagram</a>`);
+  if(c.site)a.push(`<a class="btn sm" target="_blank" rel="noopener" href="${esc(webUrl(c.site))}">${t('openSite')}</a>`);
+  if(c.demo)a.push(`<a class="btn sm" target="_blank" rel="noopener" href="${esc(webUrl(c.demo))}">${t('openDemo')}</a>`);
+  $('#lk').innerHTML=a.join('');
+}
+function closeEdit(){if(location.hash==='#edit')history.back();else hideEdit()}
+function hideEdit(){$('#drawer').classList.remove('on');$('#ov').classList.remove('on');S.edit=null}
+function commit(){
+  const c=S.edit;if(!c)return;
+  if(!String(c.name).trim()){toast(t('needName'));$('#db [data-k=name]').focus();return}
+  c.name=c.name.trim();
+  if(S.isNew)S.clients.unshift(norm(c));else{const i=S.clients.findIndex(x=>x.id===c.id);S.clients[i]=norm(c)}
+  save();render();closeEdit();toast(t('saved'));
+}
+function removeClient(){
+  const c=S.edit;if(!c)return;
+  const i=S.clients.findIndex(x=>x.id===c.id),old=S.clients[i];
+  S.clients.splice(i,1);save();render();closeEdit();
+  toast(t('deleted',{n:old.name}),()=>{S.clients.splice(i,0,old);save();render()});
+}
+function setStage(id,st){
+  const c=S.clients.find(x=>x.id===id);if(!c||c.stage===st)return;
+  c.stage=st;save();render();toast(`${c.name} → ${stName(st)}`);
+}
+
+/* ===== ЭКСПОРТ / ИМПОРТ ===== */
+function toCSV(){
+  const cols=FIELDS.concat(['stage_name']);
+  const q=v=>{v=String(v==null?'':v);return /[;"\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  return '\ufeff'+[cols.join(';')].concat(S.clients.map(c=>cols.map(k=>k==='stage_name'?q(stName(c.stage)):q(c[k])).join(';'))).join('\r\n');
+}
+function parseCSV(s){
+  s=s.replace(/^\ufeff/,'');
+  const f=s.split(/\r?\n/)[0]||'',d=(f.match(/;/g)||[]).length>=(f.match(/,/g)||[]).length?';':',';
+  const rows=[];let row=[],cur='',inq=false;
+  for(let i=0;i<s.length;i++){
+    const ch=s[i];
+    if(inq){if(ch==='"'){if(s[i+1]==='"'){cur+='"';i++}else inq=false}else cur+=ch}
+    else if(ch==='"')inq=true;
+    else if(ch===d){row.push(cur);cur=''}
+    else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&s[i+1]==='\n')i++;row.push(cur);rows.push(row);row=[];cur=''}
+    else cur+=ch;
+  }
+  if(cur!==''||row.length){row.push(cur);rows.push(row)}
+  const h=(rows.shift()||[]).map(x=>x.trim());
+  return rows.filter(r=>r.some(x=>x!=='')).map(r=>{const o={};h.forEach((k,i)=>o[k]=r[i]);return o});
+}
+function download(name,text,mime){
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:mime}));a.download=name;
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
+}
+function importText(s,replace){
+  s=s.trim();if(!s){toast(t('noData'));return}
+  let arr;
+  try{arr=s[0]==='['||s[0]==='{'?JSON.parse(s):parseCSV(s);if(!Array.isArray(arr))arr=arr.clients}catch(e){toast(t('readFail'));return}
+  if(!Array.isArray(arr)||!arr.length){toast(t('noClients'));return}
+  const inc=arr.filter(x=>x&&String(x.name||'').trim()).map(norm);
+  if(!inc.length){toast(t('noClients'));return}
+  if(replace)S.clients=inc;
+  else inc.forEach(c=>{const i=S.clients.findIndex(x=>x.id===c.id);if(i>=0)S.clients[i]=c;else S.clients.push(c)});
+  save();render();closeModal();toast(t('imported',{n:inc.length}));
+}
+function openData(){
+  $('#mbox').innerHTML=`<h2>${t('dataT')}</h2>
+   <div class="row"><button class="btn" data-x="json">${t('expJson')}</button><button class="btn" data-x="csv">${t('expCsv')}</button><button class="btn" data-x="cpj">${t('cpJson')}</button></div>
+   <h2 style="margin-top:14px">${t('impT')}</h2>
+   <div class="row"><button class="btn" data-x="file">${t('pickFile')}</button></div>
+   <textarea id="paste" placeholder="${esc(t('pastePh'))}"></textarea>
+   <label class="chk"><input type="checkbox" id="repl"> ${t('replace')}</label>
+   <div class="row"><button class="btn pri" data-x="imp">${t('impText')}</button></div>
+   <h2 style="margin-top:14px">${t('appT')}</h2>
+   <div class="row"><button class="btn" data-x="inst">${t('instBtn')}</button><button class="btn" data-x="close">${t('closeM')}</button></div>
+   <input type="file" id="file" accept=".json,.csv,.txt,application/json,text/csv" class="hidden">`;
+  $('#modal').classList.add('on');
+}
+function showHelp(){
+  $('#mbox').innerHTML=`<h2>${t('helpT')}</h2><ul><li>${t('helpAndroid')}</li><li>${t('helpIos')}</li><li>${t('helpPc')}</li></ul><p>${t('helpNote')}</p>
+   <div class="row"><button class="btn pri" data-x="close">${t('closeM')}</button></div>`;
+  $('#modal').classList.add('on');
+}
+function closeModal(){$('#modal').classList.remove('on')}
+
+/* ===== УСТАНОВКА (PWA) ===== */
+let dip=null;
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;if(!standalone())$('#bInst').classList.remove('hidden')});
+addEventListener('appinstalled',()=>{dip=null;$('#bInst').classList.add('hidden');closeModal();toast(t('installedMsg'))});
+async function doInstall(){
+  if(dip){dip.prompt();try{await dip.userChoice}catch(e){}dip=null;$('#bInst').classList.add('hidden')}
+  else showHelp();
+}
+if(isIOS&&!standalone())$('#bInst').classList.remove('hidden');
+if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+
+/* ===== ТОСТ ===== */
+let tt;
+function toast(m,undo){
+  $('#tmsg').textContent=m;S.undo=undo||null;$('#tund').classList.toggle('hidden',!undo);
+  $('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('on'),undo?6000:2200);
+}
+
+/* ===== СОБЫТИЯ ===== */
+function go(v){location.hash=v}
+function route(){
+  const h=location.hash.slice(1);
+  if(h==='edit'){if(!S.edit)history.replaceState(null,'','#'+S.view);return}
+  if(S.edit)hideEdit();
+  if(['board','table','summary'].includes(h))S.view=h;
+  render();
+}
+addEventListener('hashchange',route);
+$('#seg').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)};
+$('#bTheme').onclick=()=>setTheme(themeV==='dark'?'light':'dark');
+$('#bAdd').onclick=()=>openEdit();
+$('#bData').onclick=openData;
+$('#bInst').onclick=doInstall;
+$('#lang').onchange=e=>{L=e.target.value;try{localStorage.setItem('crm_lang',L)}catch(_){}applyLang()};
+$('#kpiHead').onclick=()=>{S.kpi=!S.kpi;renderKPI()};
+$('#q').oninput=e=>{S.q=e.target.value;render()};
+$('#fst').onchange=e=>{S.fst=+e.target.value;render()};
+$('#ov').onclick=closeEdit;$('#dx').onclick=closeEdit;
+$('#dSave').onclick=commit;$('#dDel').onclick=removeClient;
+$('#tund').onclick=()=>{if(S.undo)S.undo();S.undo=null;$('#toast').classList.remove('on')};
+$('#modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){if($('#modal').classList.contains('on'))closeModal();else if(S.edit)closeEdit()}
+  if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&S.edit)commit();
+});
+$('#view').addEventListener('change',e=>{const s=e.target.closest('[data-stage]');if(s)setStage(s.dataset.stage,+s.value)});
+$('#view').addEventListener('click',e=>{
+  if(e.target.closest('select,a,button'))return;
+  const g=e.target.closest('[data-go]');if(g){S.fst=+g.dataset.go;fillFilter();go('table');return}
+  const el=e.target.closest('[data-id]');if(el)openEdit(el.dataset.id);
+});
+let dragId=null;
+$('#view').addEventListener('dragstart',e=>{const c=e.target.closest('.card');if(!c)return;dragId=c.dataset.id;c.classList.add('drag');e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',dragId)}catch(_){}});
+$('#view').addEventListener('dragend',()=>{dragId=null;document.querySelectorAll('.drag,.over').forEach(x=>x.classList.remove('drag','over'))});
+$('#view').addEventListener('dragover',e=>{const c=e.target.closest('.col');if(!c||!dragId)return;e.preventDefault();document.querySelectorAll('.col.over').forEach(x=>x!==c&&x.classList.remove('over'));c.classList.add('over')});
+$('#view').addEventListener('drop',e=>{const c=e.target.closest('.col');if(!c||!dragId)return;e.preventDefault();const id=dragId;dragId=null;setStage(id,+c.dataset.col)});
+
+function onField(e){
+  const el=e.target.closest('[data-k]');if(!el||!S.edit)return;
+  const k=el.dataset.k;
+  S.edit[k]=el.type==='checkbox'?el.checked:NUMS.includes(k)?num(el.value):k==='stage'?+el.value:el.value;
+  if(NUMS.includes(k))calc();
+  if(e.type==='change')links();
+}
+$('#db').addEventListener('input',onField);$('#db').addEventListener('change',onField);
+$('#db').addEventListener('click',e=>{
+  const b=e.target.closest('[data-tpl]');
+  if(b){const c=S.edit;copyText(b.dataset.tpl==='first'?t('tFirst')(c):t('tPrepay')(c,fmt,Math.round(num(c.amount)/2)),t('tplCopied'));return}
+  const c=e.target.closest('[data-copy]');if(c)copyText(c.dataset.copy,t('numCopied'));
+});
+$('#lock').addEventListener('click',e=>{if(e.target.tagName!=='INPUT')e.preventDefault()},true);
+
+$('#mbox').addEventListener('click',e=>{
+  const b=e.target.closest('[data-x]');if(!b)return;
+  const x=b.dataset.x,st=today();
+  if(x==='json')download(`crm-${st}.json`,JSON.stringify(S.clients,null,2),'application/json');
+  else if(x==='csv')download(`crm-${st}.csv`,toCSV(),'text/csv;charset=utf-8');
+  else if(x==='cpj')copyText(JSON.stringify(S.clients,null,2),t('jsonCopied'));
+  else if(x==='file')$('#file').click();
+  else if(x==='imp')importText($('#paste').value,$('#repl').checked);
+  else if(x==='inst'){closeModal();doInstall()}
+  else if(x==='close')closeModal();
+});
+$('#mbox').addEventListener('change',e=>{
+  if(e.target.id!=='file'||!e.target.files[0])return;
+  const r=new FileReader();r.onload=()=>importText(String(r.result),$('#repl').checked);r.readAsText(e.target.files[0]);
+});
+
+/* ===== СТАРТ ===== */
+{const h=location.hash.slice(1);if(['board','table','summary'].includes(h))S.view=h;else history.replaceState(null,'','#'+S.view)}
+applyLang();
+</script>
+</body>
+</html>
